@@ -3,6 +3,9 @@ termux_home: "{{ lookup('env', 'HOME') }}"
 termux_prefix: "{{ lookup('env', 'PREFIX') | default('/data/data/com.termux/files/usr', true) }}"
 termux_okc_socket: "{{ termux_prefix }}/tmp/okc-ssh-agent.sock"
 
+# Termux では ~ の展開が /data になり Ansible が tmp を作れないため、remote_tmp を明示する
+ansible_remote_tmp: "{{ termux_home }}/.ansible/tmp"
+
 # Termux に入れておくパッケージ
 termux_packages:
   - bash-completion
