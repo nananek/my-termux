@@ -151,6 +151,13 @@
             - (termux_okc_agent_token | default('', true)) | length == 0
             - not termux_okc_token_file.stat.exists
 
+    - name: OkcAgent アプリが追記した旧 .bashrc ブロックを削除する
+      tags: [shell]
+      ansible.builtin.replace:
+        path: "{{ termux_home }}/.bashrc"
+        regexp: '(?ms)^# >>> OkcAgent: start okc-ssh-agent >>>\n.*?^# <<< OkcAgent <<<\n?'
+        replace: ''
+
     - name: bash-completion を読み込む設定を入れる
       tags: [shell]
       ansible.builtin.blockinfile:
