@@ -8,12 +8,22 @@ termux_packages:
   - bash-completion
   - git
   - openssh
-  - okc-agents
   - procps
   - termux-tools
+  - vim
   - python
   - python-pip
   - python-cryptography
+
+# okc-agents は OkcAgent の GitHub Pages から取得する（Termux の okc-agents パッケージ 0.1.2 は非対応）
+termux_okc_agents_version: "0.2.0"
+termux_okc_agents_base_url: "https://nananek.github.io/OkcAgent/pkg"
+termux_okc_agents_arches:
+  - aarch64
+  - x86_64
+
+# ~/.config/okcagent/token に書く共有トークン。空なら既存のファイルを触らない
+termux_okc_agent_token: ""
 
 # ~/.gitconfig に書く値
 termux_git_user_name: "Nekono Nana KAKKO KARI"

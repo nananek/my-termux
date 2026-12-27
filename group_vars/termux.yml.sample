@@ -14,6 +14,10 @@ termux_ssh_hosts:
     user: agent
     port: 22
 
+# 例: OkcAgent アプリの共有トークンを ~/.config/okcagent/token に書く
+# （アプリの「Set up Termux」で書き込み済みなら不要）
+# termux_okc_agent_token: "hoge..."
+
 # 例: Git のメールを別のものにしたいとき
 # termux_git_user_email: "you@example.com"
 
