@@ -1,6 +1,6 @@
 [user]
-	name = {{ termux_git_user_name }}
-	email = {{ termux_git_user_email }}
+	name = {{ termux_git_user_name | default('', true) }}
+	email = {{ termux_git_user_email | default('', true) }}
 [init]
 	defaultBranch = main
 [pull]
