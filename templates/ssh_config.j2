@@ -1,13 +1,4 @@
 # my-termux が管理する。手で編集しないこと。
-Host *
-    ServerAliveInterval {{ termux_ssh_server_alive_interval | default(60, true) }}
-    ServerAliveCountMax {{ termux_ssh_server_alive_count_max | default(3, true) }}
-{% if termux_ssh_user | default('', true) | length > 0 %}
-    User {{ termux_ssh_user }}
-{% endif %}
-{% if termux_ssh_identity_agent | default('', true) | length > 0 %}
-    IdentityAgent {{ termux_ssh_identity_agent }}
-{% endif %}
 {% for host in termux_ssh_hosts | default([], true) %}
 Host {{ host.name }}
     HostName {{ host.hostname }}
@@ -19,3 +10,12 @@ Host {{ host.name }}
     ProxyJump {{ host.proxyjump }}
 {% endif %}
 {% endfor %}
+Host *
+    ServerAliveInterval {{ termux_ssh_server_alive_interval | default(60, true) }}
+    ServerAliveCountMax {{ termux_ssh_server_alive_count_max | default(3, true) }}
+{% if termux_ssh_user | default('', true) | length > 0 %}
+    User {{ termux_ssh_user }}
+{% endif %}
+{% if termux_ssh_identity_agent | default('', true) | length > 0 %}
+    IdentityAgent {{ termux_ssh_identity_agent }}
+{% endif %}
