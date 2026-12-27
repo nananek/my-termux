@@ -1,0 +1,90 @@
+---
+- name: Termux のホームディレクトリを構成する
+  hosts: termux
+  gather_facts: false
+  become: false
+
+  tasks:
+    - name: Termux パッケージを確保する
+      tags: [packages]
+      block:
+        - name: インストール済みパッケージを取得
+          ansible.builtin.command: pkg list-installed
+          register: termux_pkg_list
+          changed_when: false
+          check_mode: false
+
+        - name: 不足しているパッケージを導入
+          ansible.builtin.command: "pkg install -y {{ termux_pkg_missing | join(' ') }}"
+          vars:
+            termux_installed: >-
+              {{ termux_pkg_list.stdout_lines
+                 | map('regex_replace', '^([^/]+)/.*$', '\1')
+                 | list }}
+            termux_pkg_missing: "{{ termux_packages | difference(termux_installed) }}"
+          when: termux_pkg_missing | length > 0
+
+    - name: okc-ssh-agent を対話シェルで起動する設定を入れる
+      tags: [shell]
+      ansible.builtin.blockinfile:
+        path: "{{ termux_home }}/.bashrc"
+        create: true
+        mode: "0600"
+        marker: "# {mark} my-termux okc-ssh-agent"
+        block: |
+          export SSH_AUTH_SOCK="{{ termux_okc_socket }}"
+          if [ -S "$SSH_AUTH_SOCK" ] && ! pgrep -x okc-ssh-agent >/dev/null 2>&1; then
+            rm -f "$SSH_AUTH_SOCK"
+          fi
+          if ! pgrep -x okc-ssh-agent >/dev/null 2>&1; then
+            okc-ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
+          fi
+
+    - name: ~/.gitconfig を設定
+      tags: [git]
+      ansible.builtin.template:
+        src: templates/gitconfig.j2
+        dest: "{{ termux_home }}/.gitconfig"
+        mode: "0644"
+
+    - name: ~/.ssh ディレクトリを用意
+      tags: [ssh]
+      ansible.builtin.file:
+        path: "{{ termux_home }}/.ssh"
+        state: directory
+        mode: "0700"
+
+    - name: ~/.ssh/config を設定
+      tags: [ssh]
+      ansible.builtin.template:
+        src: templates/ssh_config.j2
+        dest: "{{ termux_home }}/.ssh/config"
+        mode: "0600"
+
+    - name: ~/.ssh/authorized_keys を設定
+      tags: [ssh]
+      ansible.builtin.copy:
+        dest: "{{ termux_home }}/.ssh/authorized_keys"
+        content: "{{ termux_authorized_keys | join('\n') }}\n"
+        mode: "0600"
+      when: termux_authorized_keys | length > 0
+
+    - name: ~/.termux ディレクトリを用意
+      tags: [termux]
+      ansible.builtin.file:
+        path: "{{ termux_home }}/.termux"
+        state: directory
+        mode: "0700"
+
+    - name: ~/.termux/termux.properties を設定
+      tags: [termux]
+      ansible.builtin.copy:
+        dest: "{{ termux_home }}/.termux/termux.properties"
+        content: "{{ termux_termux_properties }}"
+        mode: "0600"
+      notify: Termux の設定を再読み込み
+
+  handlers:
+    - name: Termux の設定を再読み込み
+      ansible.builtin.command: termux-reload-settings
+      changed_when: false

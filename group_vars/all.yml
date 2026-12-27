@@ -1,0 +1,40 @@
+---
+termux_home: "{{ lookup('env', 'HOME') }}"
+termux_prefix: "{{ lookup('env', 'PREFIX') | default('/data/data/com.termux/files/usr', true) }}"
+termux_okc_socket: "{{ termux_prefix }}/tmp/okc-ssh-agent.sock"
+
+# Termux に入れておくパッケージ
+termux_packages:
+  - git
+  - openssh
+  - okc-agents
+  - procps
+  - termux-tools
+  - python
+  - python-pip
+  - python-cryptography
+
+# ~/.gitconfig に書く値
+termux_git_user_name: "Nekono Nana KAKKO KARI"
+termux_git_user_email: "3267314+nananek@users.noreply.github.com"
+
+# ~/.ssh/config
+termux_ssh_identity_agent: "{{ termux_okc_socket }}"
+termux_ssh_server_alive_interval: 60
+termux_ssh_server_alive_count_max: 3
+# 追記するホストの例:
+# termux_ssh_hosts:
+#   - name: example
+#     hostname: example.com
+#     user: agent
+#     port: 22
+termux_ssh_hosts: []
+
+# 空でなければ ~/.ssh/authorized_keys をこの内容で管理する
+termux_authorized_keys: []
+
+# ~/.termux/termux.properties の中身
+termux_termux_properties: |
+  bell-character = ignore
+  terminal-cursor-style = bar
+  extra-keys = [['ESC','/','-','HOME','UP','END'],['TAB','CTRL','ALT','LEFT','DOWN','RIGHT']]

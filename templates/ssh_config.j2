@@ -1,0 +1,13 @@
+# my-termux が管理する。手で編集しないこと。
+Host *
+    ServerAliveInterval {{ termux_ssh_server_alive_interval }}
+    ServerAliveCountMax {{ termux_ssh_server_alive_count_max }}
+{% if termux_ssh_identity_agent | default('') | length > 0 %}
+    IdentityAgent {{ termux_ssh_identity_agent }}
+{% endif %}
+{% for host in termux_ssh_hosts %}
+Host {{ host.name }}
+    HostName {{ host.hostname }}
+    User {{ host.user }}
+    Port {{ host.port | default(22) }}
+{% endfor %}
