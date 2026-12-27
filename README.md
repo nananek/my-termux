@@ -68,7 +68,7 @@ cp group_vars/termux.yml.sample group_vars/termux.yml
 Termux の `pkg install okc-agents` は 0.1.2 で共有トークンに対応していないため、`site.yml` は [OkcAgent](https://github.com/nananek/OkcAgent) の GitHub Pages から `okc-agents-<version>-<arch>.tar.gz` を取得し、`okc-ssh-agent` と `okc-gpg` を `$PREFIX/bin` に展開します。アーキテクチャは `uname -m` が `aarch64` か `x86_64` であることを確認します。
 
 - 取得元: `termux_okc_agents_base_url`（既定 `https://nananek.github.io/OkcAgent/pkg`）
-- バージョン: `termux_okc_agents_version`（既定 `0.2.1`）
+- バージョン: `termux_okc_agents_version`（既定 `0.2.2`）
 - 旧 `okc-agents` パッケージが入っていれば先にアンインストールします
 - ダウンロードした tarball の SHA-256 を `~/.local/state/my-termux/` に記録し、SHA-256 が変わったか、`$PREFIX/bin` に実行ファイルが無いときだけ展開します
 
