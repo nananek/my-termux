@@ -51,6 +51,7 @@ termux_authorized_keys: []
 
 # ~/.termux/termux.properties の中身
 termux_termux_properties: |
+  allow-external-apps = true
   bell-character = ignore
   terminal-cursor-style = bar
   extra-keys = [['ESC','/','-','HOME','UP','END'],['TAB','CTRL','ALT','LEFT','DOWN','RIGHT']]
