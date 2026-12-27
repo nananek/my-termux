@@ -19,7 +19,7 @@ termux_packages:
   - python-cryptography
 
 # okc-agents は OkcAgent の GitHub Pages から取得する（Termux の okc-agents パッケージ 0.1.2 は非対応）
-termux_okc_agents_version: "0.2.1"
+termux_okc_agents_version: "0.2.2"
 termux_okc_agents_base_url: "https://nananek.github.io/OkcAgent/pkg"
 termux_okc_agents_arches:
   - aarch64
