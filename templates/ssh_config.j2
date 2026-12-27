@@ -2,6 +2,9 @@
 Host *
     ServerAliveInterval {{ termux_ssh_server_alive_interval }}
     ServerAliveCountMax {{ termux_ssh_server_alive_count_max }}
+{% if termux_ssh_user | default('') | length > 0 %}
+    User {{ termux_ssh_user }}
+{% endif %}
 {% if termux_ssh_identity_agent | default('') | length > 0 %}
     IdentityAgent {{ termux_ssh_identity_agent }}
 {% endif %}
