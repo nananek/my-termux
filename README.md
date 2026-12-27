@@ -53,7 +53,7 @@ cp group_vars/termux.yml.sample group_vars/termux.yml
 - `termux_packages`: 入れておくパッケージ
 - `termux_git_user_name` / `termux_git_user_email`: `~/.gitconfig` の値
 - `termux_ssh_user`: `Host *` の `User`
-- `termux_ssh_hosts`: `~/.ssh/config` に追記する `Host` の一覧
+- `termux_ssh_hosts`: `~/.ssh/config` に追記する `Host` の一覧（`name` / `hostname` / `user` / `port` / 任意で `proxyjump`）
 - `termux_authorized_keys`: 空でなければ `~/.ssh/authorized_keys` をこの内容で上書き
 - `termux_known_hosts`: `~/.ssh/known_hosts` に冪等に登録するホスト鍵の一覧（`name` と `key`）
 - `termux_termux_properties`: `~/.termux/termux.properties` の中身（OkcAgent アプリの「Run in Termux」を使うには `allow-external-apps = true` が必要）

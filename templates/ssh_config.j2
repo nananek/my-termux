@@ -15,4 +15,7 @@ Host {{ host.name }}
     User {{ host.user }}
 {% endif %}
     Port {{ host.port | default(22, true) }}
+{% if host.proxyjump | default('', true) | length > 0 %}
+    ProxyJump {{ host.proxyjump }}
+{% endif %}
 {% endfor %}

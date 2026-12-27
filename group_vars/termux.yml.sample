@@ -13,6 +13,8 @@ termux_ssh_hosts:
     hostname: example.com
     user: agent
     port: 22
+    # ssh -J jump.example.com のように中継する場合は指定する（ProxyJump）
+    # proxyjump: jump.example.com
 
 # 例: OkcAgent アプリの共有トークンを ~/.config/okcagent/token に書く
 # （アプリの「Set up Termux」で書き込み済みなら不要）
