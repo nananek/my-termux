@@ -55,6 +55,7 @@ cp group_vars/termux.yml.sample group_vars/termux.yml
 - `termux_ssh_user`: `Host *` の `User`
 - `termux_ssh_hosts`: `~/.ssh/config` に追記する `Host` の一覧
 - `termux_authorized_keys`: 空でなければ `~/.ssh/authorized_keys` をこの内容で上書き
+- `termux_known_hosts`: `~/.ssh/known_hosts` に冪等に登録するホスト鍵の一覧（`name` と `key`）
 - `termux_termux_properties`: `~/.termux/termux.properties` の中身（OkcAgent アプリの「Run in Termux」を使うには `allow-external-apps = true` が必要）
 - `termux_okc_agents_version` / `termux_okc_agents_base_url`: 取得する okc-agents のバージョンと配布元
 - `termux_okc_agent_token`: 空でなければ `~/.config/okcagent/token` をこの値で書く
