@@ -55,7 +55,7 @@ cp group_vars/termux.yml.sample group_vars/termux.yml
 - `termux_ssh_user`: `Host *` の `User`
 - `termux_ssh_hosts`: `~/.ssh/config` に追記する `Host` の一覧
 - `termux_authorized_keys`: 空でなければ `~/.ssh/authorized_keys` をこの内容で上書き
-- `termux_termux_properties`: `~/.termux/termux.properties` の中身
+- `termux_termux_properties`: `~/.termux/termux.properties` の中身（OkcAgent アプリの「Run in Termux」を使うには `allow-external-apps = true` が必要）
 - `termux_okc_agents_version` / `termux_okc_agents_base_url`: 取得する okc-agents のバージョンと配布元
 - `termux_okc_agent_token`: 空でなければ `~/.config/okcagent/token` をこの値で書く
 
@@ -90,6 +90,7 @@ OkcAgent アプリの「Set up Termux」は `~/.bashrc` に `# >>> OkcAgent: sta
 ## 注意
 
 - `~/.bashrc` は既存の内容を残し、`# BEGIN my-termux ...` と `# END my-termux ...` の間だけを書き換えます
+- `~/.termux/termux.properties` は丸ごと書き換えるので、追加の設定は `termux_termux_properties` に書いてください（OkcAgent アプリの「Run in Termux」を使うための `allow-external-apps = true` を含めています）
 - Termux では `~` の展開が `/data` になり Ansible が一時ディレクトリを作れないため、`ansible_remote_tmp` を `$HOME/.ansible/tmp` に固定しています
 - Android で動かないモジュール（`ansible.builtin.user` など）は使っていません
 - OkcAgent アプリ側で SSH に使う鍵を選んでおいてください
