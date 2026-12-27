@@ -23,9 +23,9 @@ pkg install -y \
   bash-completion \
   git \
   openssh \
-  okc-agents \
   procps \
   termux-tools \
+  vim \
   python \
   python-pip \
   python-cryptography

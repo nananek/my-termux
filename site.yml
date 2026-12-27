@@ -24,6 +24,123 @@
             termux_pkg_missing: "{{ termux_packages | difference(termux_installed) }}"
           when: termux_pkg_missing | length > 0
 
+    - name: okc-agents を OkcAgent の配布物から導入する
+      tags: [okc]
+      block:
+        - name: アーキテクチャを取得
+          ansible.builtin.command: uname -m
+          register: termux_arch
+          changed_when: false
+          check_mode: false
+
+        - name: 対応アーキテクチャか確認
+          ansible.builtin.assert:
+            that:
+              - termux_arch.stdout in termux_okc_agents_arches
+            fail_msg: >-
+              okc-agents は {{ termux_okc_agents_arches | join(', ') }} のみ対応です
+              （この端末: {{ termux_arch.stdout }}）
+
+        - name: 旧 okc-agents パッケージの有無を確認
+          ansible.builtin.shell: pkg list-installed okc-agents
+          register: termux_okc_old_pkg
+          changed_when: false
+          failed_when: false
+          check_mode: false
+
+        - name: 旧 okc-agents パッケージをアンインストール
+          ansible.builtin.command: pkg uninstall -y okc-agents
+          when: "'okc-agents/' in termux_okc_old_pkg.stdout"
+
+        - name: okc-agents の tarball をダウンロード
+          ansible.builtin.get_url:
+            url: >-
+              {{ termux_okc_agents_base_url }}/okc-agents-{{ termux_okc_agents_version }}-{{ termux_arch.stdout }}.tar.gz
+            dest: >-
+              {{ termux_prefix }}/tmp/okc-agents-{{ termux_okc_agents_version }}-{{ termux_arch.stdout }}.tar.gz
+            mode: "0644"
+
+        - name: ダウンロードした tarball のチェックサムを取得
+          ansible.builtin.command: >-
+            sha256sum {{ termux_prefix }}/tmp/okc-agents-{{ termux_okc_agents_version }}-{{ termux_arch.stdout }}.tar.gz
+          register: termux_okc_tarball_sha
+          changed_when: false
+          check_mode: false
+
+        - name: 導入済みチェックサムを読む
+          ansible.builtin.slurp:
+            src: >-
+              {{ termux_home }}/.local/state/my-termux/okc-agents-{{ termux_arch.stdout }}.sha256
+          register: termux_okc_installed_sha
+          failed_when: false
+
+        - name: okc-agents を展開する
+          ansible.builtin.command:
+            argv:
+              - tar
+              - -xzf
+              - >-
+                {{ termux_prefix }}/tmp/okc-agents-{{ termux_okc_agents_version }}-{{ termux_arch.stdout }}.tar.gz
+              - -C
+              - "{{ termux_prefix }}/bin"
+          when: >-
+            (termux_okc_installed_sha.content | default('') | b64decode | trim)
+            != (termux_okc_tarball_sha.stdout.split()[0])
+
+        - name: 実行権限を付ける
+          ansible.builtin.file:
+            path: "{{ termux_prefix }}/bin/{{ item }}"
+            state: file
+            mode: "0755"
+          loop:
+            - okc-ssh-agent
+            - okc-gpg
+
+        - name: チェックサムの保存先を用意
+          ansible.builtin.file:
+            path: "{{ termux_home }}/.local/state/my-termux"
+            state: directory
+            mode: "0755"
+
+        - name: 導入済みチェックサムを記録
+          ansible.builtin.copy:
+            dest: >-
+              {{ termux_home }}/.local/state/my-termux/okc-agents-{{ termux_arch.stdout }}.sha256
+            content: "{{ termux_okc_tarball_sha.stdout.split()[0] }}\n"
+            mode: "0644"
+          when: >-
+            (termux_okc_installed_sha.content | default('') | b64decode | trim)
+            != (termux_okc_tarball_sha.stdout.split()[0])
+
+        - name: ~/.config/okcagent ディレクトリを用意
+          ansible.builtin.file:
+            path: "{{ termux_home }}/.config/okcagent"
+            state: directory
+            mode: "0700"
+
+        - name: 共有トークンを設定
+          ansible.builtin.copy:
+            dest: "{{ termux_home }}/.config/okcagent/token"
+            content: "{{ termux_okc_agent_token }}"
+            mode: "0600"
+          when: termux_okc_agent_token | length > 0
+          no_log: true
+
+        - name: 共有トークンの有無を確認
+          ansible.builtin.stat:
+            path: "{{ termux_home }}/.config/okcagent/token"
+          register: termux_okc_token_file
+
+        - name: 共有トークンが無いことを知らせる
+          ansible.builtin.debug:
+            msg: >-
+              ~/.config/okcagent/token がありません。OkcAgent アプリの
+              「Set up Termux」でトークンを書き込むか、group_vars/termux.yml に
+              termux_okc_agent_token を設定してください。
+          when:
+            - termux_okc_agent_token | length == 0
+            - not termux_okc_token_file.stat.exists
+
     - name: bash-completion を読み込む設定を入れる
       tags: [shell]
       ansible.builtin.blockinfile:

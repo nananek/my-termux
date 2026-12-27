@@ -1,22 +1,22 @@
 # my-termux
 
-Termux のホームディレクトリとパッケージを Ansible で管理するためのリポジトリです。OpenKeychain の SSH 鍵を Termux の `ssh` から使う [okc-agents](https://github.com/DDoSolitary/okc-agents)（`okc-ssh-agent`）の自動起動も設定します。
+Termux のホームディレクトリとパッケージを Ansible で管理するためのリポジトリです。OpenKeychain の SSH 鍵を Termux の `ssh` から使う [OkcAgent](https://github.com/nananek/OkcAgent) の `okc-agents`（`okc-ssh-agent` / `okc-gpg`）の導入と自動起動も設定します。
 
 ## 構成
 
 | ファイル | 役割 |
 | --- | --- |
 | `bootstrap.sh` | まっさらな Termux に Python と Ansible を入れ、`site.yml` を実行する |
-| `site.yml` | パッケージ、`~/.bashrc`、`~/.gitconfig`、`~/.ssh/config`、`~/.termux/termux.properties` を管理する |
+| `site.yml` | パッケージ、okc-agents の導入、`~/.bashrc`、`~/.gitconfig`、`~/.ssh/config`、`~/.termux/termux.properties` を管理する |
 | `group_vars/all.yml` | パッケージ一覧、Git の名前とメール、SSH 設定などの既定値 |
 | `group_vars/termux.yml.sample` | 端末ごとの上書き設定の見本。`termux.yml` にコピーして使う（`termux.yml` は git 管理外） |
-| `inventory/hosts.yml` | 端末自身（localhost）を `termux` グループのホストとして扱う |
+| `inventory/hosts.yml` | 端末自身（localhost）を `termux` グループに入れる |
 
 ## 使い方
 
 前提:
 
-- Termux に [OpenKeychain](https://github.com/open-keychain/open-keychain) と OkcAgent アプリ（[F-Droid リポジトリ](https://nananek.github.io/OkcAgent/repo) または [GitHub Releases](https://github.com/nananek/OkcAgent/releases)）を入れておく
+- Termux に [OpenKeychain](https://github.com/open-keychain/open-keychain) と OkcAgent アプリ 0.4.0 以降（[F-Droid リポジトリ](https://nananek.github.io/OkcAgent/repo) または [GitHub Releases](https://github.com/nananek/OkcAgent/releases)）を入れておく。Termux の `okc-agents` パッケージは不要（入っていれば playbook が外す）
 - このリポジトリを `~/my-termux` に clone しておく
 
 ```bash
@@ -27,7 +27,7 @@ bash bootstrap.sh
 `bootstrap.sh` は次の順に動きます。
 
 1. `pkg update`
-2. `bash-completion`、`python`、`python-cryptography`、`git`、`openssh`、`okc-agents`、`procps`、`termux-tools` を導入
+2. `bash-completion`、`python`、`python-cryptography`、`git`、`openssh`、`procps`、`termux-tools`、`vim` を導入
 3. `~/.local/share/ansible-venv` に venv を作り、`ansible-core` を固定版（2.22.1）で導入
 4. `site.yml` を実行
 
@@ -56,10 +56,23 @@ cp group_vars/termux.yml.sample group_vars/termux.yml
 - `termux_ssh_hosts`: `~/.ssh/config` に追記する `Host` の一覧
 - `termux_authorized_keys`: 空でなければ `~/.ssh/authorized_keys` をこの内容で上書き
 - `termux_termux_properties`: `~/.termux/termux.properties` の中身
+- `termux_okc_agents_version` / `termux_okc_agents_base_url`: 取得する okc-agents のバージョンと配布元
+- `termux_okc_agent_token`: 空でなければ `~/.config/okcagent/token` をこの値で書く
 
 ## 補完
 
 `bash-completion` を入れるので、`ssh`・`scp`・`git` などの補完が効きます。`~/.bashrc` に `$PREFIX/share/bash-completion/bash_completion` を読むブロックも入ります。
+
+## okc-agents の導入
+
+Termux の `pkg install okc-agents` は 0.1.2 で共有トークンに対応していないため、`site.yml` は [OkcAgent](https://github.com/nananek/OkcAgent) の GitHub Pages から `okc-agents-<version>-<arch>.tar.gz` を取得し、`okc-ssh-agent` と `okc-gpg` を `$PREFIX/bin` に展開します。アーキテクチャは `uname -m` が `aarch64` か `x86_64` であることを確認します。
+
+- 取得元: `termux_okc_agents_base_url`（既定 `https://nananek.github.io/OkcAgent/pkg`）
+- バージョン: `termux_okc_agents_version`（既定 `0.2.0`）
+- 旧 `okc-agents` パッケージが入っていれば先にアンインストールします
+- ダウンロードした tarball の SHA-256 を `~/.local/state/my-termux/` に記録し、変わったときだけ展開します
+
+共有トークンは `~/.config/okcagent/token`（0600）に置きます。OkcAgent アプリの「Set up Termux」で書き込むか、`group_vars/termux.yml` に `termux_okc_agent_token` を書いてください（空なら既存のファイルを触りません）。
 
 ## okc-ssh-agent の起動
 
@@ -67,6 +80,8 @@ cp group_vars/termux.yml.sample group_vars/termux.yml
 
 - `SSH_AUTH_SOCK` を `$PREFIX/tmp/okc-ssh-agent.sock` に固定する
 - `okc-ssh-agent` が動いていなければ `okc-ssh-agent -a "$SSH_AUTH_SOCK"` で起動する
+
+`okc-ssh-agent` は `OKC_AGENT_TOKEN` か `~/.config/okcagent/token` を読み、OkcAgent アプリとの通信に使います。
 
 `~/.ssh/config` の `Host *` には同じソケットを指す `IdentityAgent` を書くので、対話シェル以外の `ssh` からも同じエージェントを使えます。`termux_ssh_identity_agent` を空にすれば `IdentityAgent` は出力しません。
 
