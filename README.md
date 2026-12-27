@@ -10,6 +10,7 @@ Termux のホームディレクトリとパッケージを Ansible で管理す�
 | `site.yml` | パッケージ、okc-agents の導入、`~/.bashrc`、`~/.gitconfig`、`~/.ssh/config`、`~/.termux/termux.properties` を管理する |
 | `group_vars/all.yml` | パッケージ一覧、Git の名前とメール、SSH 設定などの既定値 |
 | `group_vars/termux.yml.sample` | 端末ごとの上書き設定の見本。`termux.yml` にコピーして使う（`termux.yml` は git 管理外） |
+| `files/okc-ssh-agent.py` | Termux 用の okc-ssh-agent 代替（Python プロキシ） |
 | `inventory/hosts.yml` | 端末自身（localhost）を `termux` グループに入れる |
 
 ## 使い方
@@ -71,6 +72,7 @@ Termux の `pkg install okc-agents` は 0.1.2 で共有トークンに対応し�
 - バージョン: `termux_okc_agents_version`（既定 `0.2.1`）
 - 旧 `okc-agents` パッケージが入っていれば先にアンインストールします
 - ダウンロードした tarball の SHA-256 を `~/.local/state/my-termux/` に記録し、SHA-256 が変わったか、`$PREFIX/bin` に実行ファイルが無いときだけ展開します
+- 展開後、`okc-ssh-agent` だけ `files/okc-ssh-agent.py` に差し替えます。Rust 版 0.2.1 は Termux で `broadcast sent` のあと TCP accept とタイムアウトが進まず `ssh-add -l` が固まるため、Python 実装で `am broadcast` → OkcAgent アプリからの TCP 接続 → SSH agent プロトコルの中継を行います。`okc-gpg` は Rust 版のままです
 
 共有トークンは `~/.config/okcagent/token`（0600）に置きます。OkcAgent アプリの「Set up Termux」で書き込むか、`group_vars/termux.yml` に `termux_okc_agent_token` を書いてください（空なら既存のファイルを触りません）。
 
@@ -81,7 +83,7 @@ OkcAgent アプリの「Set up Termux」は `~/.bashrc` に `# >>> OkcAgent: sta
 `site.yml` は `~/.bashrc` に次の処理を入れます。
 
 - `SSH_AUTH_SOCK` を `$PREFIX/tmp/okc-ssh-agent.sock` に固定する
-- `okc-ssh-agent` が動いていなければ `okc-ssh-agent -a "$SSH_AUTH_SOCK"` で起動する
+- `okc-ssh-agent -a "$SSH_AUTH_SOCK"` が動いていなければ、ソケットを消して起動する
 
 `okc-ssh-agent` は `OKC_AGENT_TOKEN` か `~/.config/okcagent/token` を読み、OkcAgent アプリとの通信に使います。
 

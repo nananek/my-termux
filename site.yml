@@ -105,6 +105,12 @@
             - okc-ssh-agent
             - okc-gpg
 
+        - name: okc-ssh-agent を Python プロキシに差し替える
+          ansible.builtin.copy:
+            src: files/okc-ssh-agent.py
+            dest: "{{ termux_prefix }}/bin/okc-ssh-agent"
+            mode: "0755"
+
         - name: チェックサムの保存先を用意
           ansible.builtin.file:
             path: "{{ termux_home }}/.local/state/my-termux"
@@ -151,13 +157,6 @@
             - (termux_okc_agent_token | default('', true)) | length == 0
             - not termux_okc_token_file.stat.exists
 
-    - name: OkcAgent アプリが追記した旧 .bashrc ブロックを削除する
-      tags: [shell]
-      ansible.builtin.replace:
-        path: "{{ termux_home }}/.bashrc"
-        regexp: '(?ms)^# >>> OkcAgent: start okc-ssh-agent >>>\n.*?^# <<< OkcAgent <<<\n?'
-        replace: ''
-
     - name: bash-completion を読み込む設定を入れる
       tags: [shell]
       ansible.builtin.blockinfile:
@@ -179,12 +178,17 @@
         marker: "# {mark} my-termux okc-ssh-agent"
         block: |
           export SSH_AUTH_SOCK="{{ termux_okc_socket }}"
-          if [ -S "$SSH_AUTH_SOCK" ] && ! pgrep -x okc-ssh-agent >/dev/null 2>&1; then
+          if ! pgrep -f "okc-ssh-agent -a $SSH_AUTH_SOCK" >/dev/null 2>&1; then
             rm -f "$SSH_AUTH_SOCK"
-          fi
-          if ! pgrep -x okc-ssh-agent >/dev/null 2>&1; then
             okc-ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
           fi
+
+    - name: OkcAgent アプリが追記した旧 .bashrc ブロックを削除する
+      tags: [shell]
+      ansible.builtin.replace:
+        path: "{{ termux_home }}/.bashrc"
+        regexp: '(?ms)^# >>> OkcAgent: start okc-ssh-agent >>>\n.*?^# <<< OkcAgent <<<\n?'
+        replace: ''
 
     - name: ~/.gitconfig を設定
       tags: [git]
