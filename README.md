@@ -31,7 +31,7 @@ bash bootstrap.sh
 3. `~/.local/share/ansible-venv` に venv を作り、`ansible-core` を固定版（2.22.1）で導入
 4. `site.yml` を実行
 
-2 回目以降は `~/.local/share/ansible-venv/bin/ansible-playbook site.yml` だけで適用できます。`bootstrap.sh` に渡した引数はそのまま `ansible-playbook` に渡ります（例: `bash bootstrap.sh --tags shell`）。
+2 回目以降は `~/.local/share/ansible-venv/bin/ansible-playbook site.yml` だけで適用できます。`bootstrap.sh` に渡した引数はそのまま `ansible-playbook` に渡ります（例: `bash bootstrap.sh --tags shell`）。実行ログはリポジトリ内の `ansible.log` に残ります（git 管理外）。
 
 初回の `pkg update` でミラー選択が出たら、既定のままで構いません。
 
