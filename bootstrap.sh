@@ -20,6 +20,7 @@ pkg update -y
 
 log "Ansible 実行に必要なパッケージを導入"
 pkg install -y \
+  bash-completion \
   git \
   openssh \
   okc-agents \
