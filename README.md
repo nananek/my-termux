@@ -74,6 +74,8 @@ Termux の `pkg install okc-agents` は 0.1.2 で共有トークンに対応し�
 
 共有トークンは `~/.config/okcagent/token`（0600）に置きます。OkcAgent アプリの「Set up Termux」で書き込むか、`group_vars/termux.yml` に `termux_okc_agent_token` を書いてください（空なら既存のファイルを触りません）。
 
+OkcAgent アプリの「Set up Termux」は `~/.bashrc` に `# >>> OkcAgent: start okc-ssh-agent >>>` から始まる旧ブロックを追記します。my-termux の管理ブロックと二重になるため、`site.yml` がそのブロックを削除します。
+
 ## okc-ssh-agent の起動
 
 `site.yml` は `~/.bashrc` に次の処理を入れます。
