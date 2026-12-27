@@ -49,6 +49,13 @@ termux_ssh_hosts: []
 # 空でなければ ~/.ssh/authorized_keys をこの内容で管理する
 termux_authorized_keys: []
 
+# ~/.ssh/known_hosts に登録するホスト鍵
+# 例:
+# termux_known_hosts:
+#   - name: github.com
+#     key: "ssh-ed25519 AAAA..."
+termux_known_hosts: []
+
 # ~/.termux/termux.properties の中身
 termux_termux_properties: |
   allow-external-apps = true

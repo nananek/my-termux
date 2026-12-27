@@ -18,6 +18,11 @@ termux_ssh_hosts:
 # （アプリの「Set up Termux」で書き込み済みなら不要）
 # termux_okc_agent_token: "hoge..."
 
+# 例: ~/.ssh/known_hosts に登録するホスト鍵
+# termux_known_hosts:
+#   - name: github.com
+#     key: "ssh-ed25519 AAAA..."
+
 # 例: Git のメールを別のものにしたいとき
 # termux_git_user_email: "you@example.com"
 

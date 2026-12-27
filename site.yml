@@ -215,6 +215,17 @@
         mode: "0600"
       when: (termux_authorized_keys | default([], true)) | length > 0
 
+    - name: ~/.ssh/known_hosts にホスト鍵を登録
+      tags: [ssh]
+      ansible.builtin.known_hosts:
+        path: "{{ termux_home }}/.ssh/known_hosts"
+        name: "{{ item.name }}"
+        key: "{{ item.name }} {{ item.key }}"
+        state: present
+      loop: "{{ termux_known_hosts | default([], true) }}"
+      loop_control:
+        label: "{{ item.name }}"
+
     - name: ~/.termux ディレクトリを用意
       tags: [termux]
       ansible.builtin.file:
