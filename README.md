@@ -88,5 +88,6 @@ Termux の `pkg install okc-agents` は 0.1.2 で共有トークンに対応し�
 ## 注意
 
 - `~/.bashrc` は既存の内容を残し、`# BEGIN my-termux ...` と `# END my-termux ...` の間だけを書き換えます
+- Termux では `~` の展開が `/data` になり Ansible が一時ディレクトリを作れないため、`ansible_remote_tmp` を `$HOME/.ansible/tmp` に固定しています
 - Android で動かないモジュール（`ansible.builtin.user` など）は使っていません
 - OkcAgent アプリ側で SSH に使う鍵を選んでおいてください
