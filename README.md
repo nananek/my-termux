@@ -70,7 +70,7 @@ Termux の `pkg install okc-agents` は 0.1.2 で共有トークンに対応し�
 - 取得元: `termux_okc_agents_base_url`（既定 `https://nananek.github.io/OkcAgent/pkg`）
 - バージョン: `termux_okc_agents_version`（既定 `0.2.0`）
 - 旧 `okc-agents` パッケージが入っていれば先にアンインストールします
-- ダウンロードした tarball の SHA-256 を `~/.local/state/my-termux/` に記録し、変わったときだけ展開します
+- ダウンロードした tarball の SHA-256 を `~/.local/state/my-termux/` に記録し、SHA-256 が変わったか、`$PREFIX/bin` に実行ファイルが無いときだけ展開します
 
 共有トークンは `~/.config/okcagent/token`（0600）に置きます。OkcAgent アプリの「Set up Termux」で書き込むか、`group_vars/termux.yml` に `termux_okc_agent_token` を書いてください（空なら既存のファイルを触りません）。
 

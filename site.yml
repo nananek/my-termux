@@ -74,6 +74,14 @@
           register: termux_okc_installed_sha
           failed_when: false
 
+        - name: インストール済みの okc-agents を確認
+          ansible.builtin.stat:
+            path: "{{ termux_prefix }}/bin/{{ item }}"
+          loop:
+            - okc-ssh-agent
+            - okc-gpg
+          register: termux_okc_existing_bins
+
         - name: okc-agents を展開する
           ansible.builtin.command:
             argv:
@@ -84,8 +92,9 @@
               - -C
               - "{{ termux_prefix }}/bin"
           when: >-
-            (termux_okc_installed_sha.content | default('') | b64decode | trim)
-            != (termux_okc_tarball_sha.stdout.split()[0])
+            ((termux_okc_installed_sha.content | default('') | b64decode | trim)
+             != (termux_okc_tarball_sha.stdout.split()[0]))
+            or ((termux_okc_existing_bins.results | map(attribute='stat.exists') | select | list | length) != 2)
 
         - name: 実行権限を付ける
           ansible.builtin.file:
@@ -109,8 +118,9 @@
             content: "{{ termux_okc_tarball_sha.stdout.split()[0] }}\n"
             mode: "0644"
           when: >-
-            (termux_okc_installed_sha.content | default('') | b64decode | trim)
-            != (termux_okc_tarball_sha.stdout.split()[0])
+            ((termux_okc_installed_sha.content | default('') | b64decode | trim)
+             != (termux_okc_tarball_sha.stdout.split()[0]))
+            or ((termux_okc_existing_bins.results | map(attribute='stat.exists') | select | list | length) != 2)
 
         - name: ~/.config/okcagent ディレクトリを用意
           ansible.builtin.file:
