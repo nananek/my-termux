@@ -3,6 +3,10 @@
 # group_vars/termux.yml は .gitignore 済みなので、ここに書いたホスト名やユーザー名はコミットされない。
 # group_vars/all.yml の同名変数は、このファイルの値で丸ごと置き換わる。
 
+# Termux から ssh するときの既定ユーザー。Termux のユーザー名はデスクトップと違うので、
+# ここに書いた値が ~/.ssh/config の Host * の User になる。
+termux_ssh_user: "your-termux-user"
+
 # ~/.ssh/config に書き足すホスト
 termux_ssh_hosts:
   - name: example

@@ -43,12 +43,16 @@ bash bootstrap.sh
 cp group_vars/termux.yml.sample group_vars/termux.yml
 ```
 
-`group_vars/termux.yml` の値は `group_vars/all.yml` の同名変数を置き換えます。たとえば `termux_ssh_hosts` を書くと、`~/.ssh/config` にそのホストの `HostName`・`User`・`Port` が入ります。
+`group_vars/termux.yml` の値は `group_vars/all.yml` の同名変数を置き換えます。たとえば次の 2 つを書けます。
+
+- `termux_ssh_user`: `~/.ssh/config` の `Host *` に `User` として書く既定ユーザー（Termux のユーザー名はデスクトップと違うため）
+- `termux_ssh_hosts`: 個別ホストの `HostName`・`User`・`Port` を追記する
 
 既定値の一覧は `group_vars/all.yml` を参照してください。
 
 - `termux_packages`: 入れておくパッケージ
 - `termux_git_user_name` / `termux_git_user_email`: `~/.gitconfig` の値
+- `termux_ssh_user`: `Host *` の `User`
 - `termux_ssh_hosts`: `~/.ssh/config` に追記する `Host` の一覧
 - `termux_authorized_keys`: 空でなければ `~/.ssh/authorized_keys` をこの内容で上書き
 - `termux_termux_properties`: `~/.termux/termux.properties` の中身
