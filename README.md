@@ -27,7 +27,7 @@ bash bootstrap.sh
 `bootstrap.sh` は次の順に動きます。
 
 1. `pkg update`
-2. `python`、`python-cryptography`、`git`、`openssh`、`okc-agents`、`procps`、`termux-tools` を導入
+2. `bash-completion`、`python`、`python-cryptography`、`git`、`openssh`、`okc-agents`、`procps`、`termux-tools` を導入
 3. `~/.local/share/ansible-venv` に venv を作り、`ansible-core` を固定版（2.22.1）で導入
 4. `site.yml` を実行
 
@@ -57,6 +57,10 @@ cp group_vars/termux.yml.sample group_vars/termux.yml
 - `termux_authorized_keys`: 空でなければ `~/.ssh/authorized_keys` をこの内容で上書き
 - `termux_termux_properties`: `~/.termux/termux.properties` の中身
 
+## 補完
+
+`bash-completion` を入れるので、`ssh`・`scp`・`git` などの補完が効きます。`~/.bashrc` に `$PREFIX/share/bash-completion/bash_completion` を読むブロックも入ります。
+
 ## okc-ssh-agent の起動
 
 `site.yml` は `~/.bashrc` に次の処理を入れます。
@@ -68,6 +72,6 @@ cp group_vars/termux.yml.sample group_vars/termux.yml
 
 ## 注意
 
-- `~/.bashrc` は既存の内容を残し、`# BEGIN my-termux okc-ssh-agent` と `# END my-termux okc-ssh-agent` の間だけを書き換えます
+- `~/.bashrc` は既存の内容を残し、`# BEGIN my-termux ...` と `# END my-termux ...` の間だけを書き換えます
 - Android で動かないモジュール（`ansible.builtin.user` など）は使っていません
 - OkcAgent アプリ側で SSH に使う鍵を選んでおいてください

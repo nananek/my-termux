@@ -5,6 +5,7 @@ termux_okc_socket: "{{ termux_prefix }}/tmp/okc-ssh-agent.sock"
 
 # Termux に入れておくパッケージ
 termux_packages:
+  - bash-completion
   - git
   - openssh
   - okc-agents

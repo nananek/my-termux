@@ -24,6 +24,18 @@
             termux_pkg_missing: "{{ termux_packages | difference(termux_installed) }}"
           when: termux_pkg_missing | length > 0
 
+    - name: bash-completion を読み込む設定を入れる
+      tags: [shell]
+      ansible.builtin.blockinfile:
+        path: "{{ termux_home }}/.bashrc"
+        create: true
+        mode: "0600"
+        marker: "# {mark} my-termux bash-completion"
+        block: |
+          if [ -r "$PREFIX/share/bash-completion/bash_completion" ]; then
+            . "$PREFIX/share/bash-completion/bash_completion"
+          fi
+
     - name: okc-ssh-agent を対話シェルで起動する設定を入れる
       tags: [shell]
       ansible.builtin.blockinfile:
