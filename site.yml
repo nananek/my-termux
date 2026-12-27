@@ -131,9 +131,9 @@
         - name: 共有トークンを設定
           ansible.builtin.copy:
             dest: "{{ termux_home }}/.config/okcagent/token"
-            content: "{{ termux_okc_agent_token }}"
+            content: "{{ termux_okc_agent_token | default('', true) }}"
             mode: "0600"
-          when: termux_okc_agent_token | length > 0
+          when: (termux_okc_agent_token | default('', true)) | length > 0
           no_log: true
 
         - name: 共有トークンの有無を確認
@@ -148,7 +148,7 @@
               「Set up Termux」でトークンを書き込むか、group_vars/termux.yml に
               termux_okc_agent_token を設定してください。
           when:
-            - termux_okc_agent_token | length == 0
+            - (termux_okc_agent_token | default('', true)) | length == 0
             - not termux_okc_token_file.stat.exists
 
     - name: bash-completion を読み込む設定を入れる
@@ -204,9 +204,9 @@
       tags: [ssh]
       ansible.builtin.copy:
         dest: "{{ termux_home }}/.ssh/authorized_keys"
-        content: "{{ termux_authorized_keys | join('\n') }}\n"
+        content: "{{ (termux_authorized_keys | default([], true)) | join('\n') }}\n"
         mode: "0600"
-      when: termux_authorized_keys | length > 0
+      when: (termux_authorized_keys | default([], true)) | length > 0
 
     - name: ~/.termux ディレクトリを用意
       tags: [termux]
